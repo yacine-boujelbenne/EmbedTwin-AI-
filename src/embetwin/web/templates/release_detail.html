@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Release: {{ release_id }} - EmbedTwin AI</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">EmbedTwin AI</div>
+        <div class="navbar-links">
+            <a href="/">Overview</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Release: {{ release_id }}</h1>
+
+        {% if release %}
+        <div class="release-details">
+            <h2>Release Manifest</h2>
+            <table class="detail-table">
+                {% for key, value in release.items() %}
+                <tr><th>{{ key }}</th><td>{{ value }}</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% else %}
+        <div class="error-message">Release '{{ release_id }}' not found.</div>
+        {% endif %}
+    </div>
+</body>
+</html>

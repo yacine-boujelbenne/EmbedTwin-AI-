@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification: {{ run_id }} - EmbedTwin AI</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">EmbedTwin AI</div>
+        <div class="navbar-links">
+            <a href="/">Overview</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Verification: {{ run_id }}</h1>
+
+        {% if verification %}
+        <div class="verification-details">
+            <h2>Summary</h2>
+            <table class="detail-table">
+                <tr><th>Model ID</th><td>{{ verification.model_id or 'N/A' }}</td></tr>
+                <tr><th>Report Hash</th><td>{{ verification.report_hash or 'N/A' }}</td></tr>
+                <tr><th>Created</th><td>{{ verification.created_at or 'N/A' }}</td></tr>
+            </table>
+
+            <h2>Scenario Results</h2>
+            <table class="detail-table">
+                <tr><th>Scenario</th><th>Status</th><th>Passed</th><th>Failed</th><th>Inconclusive</th></tr>
+                {% for result in verification.scenario_results or [] %}
+                <tr>
+                    <td>{{ result.scenario_id }}</td>
+                    <td class="status-{{ result.status.lower() }}">{{ result.status }}</td>
+                    <td>{{ result.passed_count }}</td>
+                    <td>{{ result.failed_count }}</td>
+                    <td>{{ result.inconclusive_count }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% else %}
+        <div class="error-message">Verification '{{ run_id }}' not found.</div>
+        {% endif %}
+    </div>
+</body>
+</html>

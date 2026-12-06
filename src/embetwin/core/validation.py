@@ -154,9 +154,13 @@ def validate_system_model(model: SystemModel) -> ValidationResult:
                     f"Variable '{v_name}': initial value must be ENUM str, got {type(init).__name__}"
                 )
             # Check bounds
-            if var.bounds and not var.bounds.validate(init):
+            if var.bounds_minimum is not None and init < var.bounds_minimum:
                 result.add_error(
-                    f"Variable '{v_name}': initial value {init} outside bounds {var.bounds}"
+                    f"Variable '{v_name}': initial value {init} below minimum {var.bounds_minimum}"
+                )
+            if var.bounds_maximum is not None and init > var.bounds_maximum:
+                result.add_error(
+                    f"Variable '{v_name}': initial value {init} above maximum {var.bounds_maximum}"
                 )
 
     return result

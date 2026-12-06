@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulation: {{ run_id }} - EmbedTwin AI</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">EmbedTwin AI</div>
+        <div class="navbar-links">
+            <a href="/">Overview</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Simulation: {{ run_id }}</h1>
+
+        {% if simulation %}
+        <div class="simulation-details">
+            <h2>Execution Information</h2>
+            <table class="detail-table">
+                <tr><th>Status</th><td>{{ simulation.status or 'N/A' }}</td></tr>
+                <tr><th>Virtual Time</th><td>{{ simulation.virtual_time or 'N/A' }}</td></tr>
+                <tr><th>Trace Entries</th><td>{{ simulation.trace_entries or 'N/A' }}</td></tr>
+                <tr><th>Final State</th><td>{{ simulation.final_state or 'N/A' }}</td></tr>
+            </table>
+        </div>
+        {% else %}
+        <div class="error-message">Simulation '{{ run_id }}' not found.</div>
+        {% endif %}
+    </div>
+</body>
+</html>

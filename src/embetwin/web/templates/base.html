@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmbedTwin AI Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">EmbedTwin AI</div>
+        <div class="navbar-links">
+            <a href="/">Overview</a>
+            <a href="/models">Models</a>
+            <a href="/runs">Simulation Runs</a>
+            <a href="/verifications">Verifications</a>
+            <a href="/releases">Releases</a>
+        </div>
+        <div class="navbar-security">
+            <span class="security-badge">LOCAL ONLY</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Overview</h1>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.models }}</div>
+                <div class="stat-label">Models</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.approved_models }}</div>
+                <div class="stat-label">G1 Approved</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.simulation_runs }}</div>
+                <div class="stat-label">Simulation Runs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.verification_runs }}</div>
+                <div class="stat-label">Verification Runs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.failed_verifications }}</div>
+                <div class="stat-label">Failed Verifications</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.approved_releases }}</div>
+                <div class="stat-label">Released</div>
+            </div>
+        </div>
+
+        <h2>Recent Activity</h2>
+        <div class="activity-list">
+            {% if stats.recent_activity %}
+                {% for activity in stats.recent_activity %}
+                <div class="activity-item">
+                    <span class="activity-time">{{ activity.time }}</span>
+                    <span class="activity-action">{{ activity.action }}</span>
+                    <span class="activity-target">{{ activity.target }}</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-message">No recent activity.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>EmbedTwin AI - Deterministic Behavioral Simulation Foundation</p>
+        <p><small>Dashboard binds to 127.0.0.1 only. No public exposure.</small></p>
+    </footer>
+</body>
+</html>

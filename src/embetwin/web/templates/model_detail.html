@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model: {{ system_id }} - EmbedTwin AI</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">EmbedTwin AI</div>
+        <div class="navbar-links">
+            <a href="/">Overview</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Model: {{ system_id }}</h1>
+
+        {% if model %}
+        <div class="model-details">
+            <h2>Basic Information</h2>
+            <table class="detail-table">
+                <tr><th>Name</th><td>{{ model.name or 'N/A' }}</td></tr>
+                <tr><th>Version</th><td>{{ model.version or 'N/A' }}</td></tr>
+                <tr><th>Initial State</th><td>{{ model.initial_state or 'N/A' }}</td></tr>
+            </table>
+
+            <h2>Inputs ({{ model.inputs | length }})</h2>
+            <table class="detail-table">
+                <tr><th>Name</th><th>Type</th><th>Initial Value</th></tr>
+                {% for name, signal in model.inputs.items() %}
+                <tr>
+                    <td>{{ signal.name }}</td>
+                    <td>{{ signal.data_type }}</td>
+                    <td>{{ signal.initial_value }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            <h2>Outputs ({{ model.outputs | length }})</h2>
+            <table class="detail-table">
+                <tr><th>Name</th><th>Type</th><th>Initial Value</th></tr>
+                {% for name, signal in model.outputs.items() %}
+                <tr>
+                    <td>{{ signal.name }}</td>
+                    <td>{{ signal.data_type }}</td>
+                    <td>{{ signal.initial_value }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            <h2>States ({{ model.states | length }})</h2>
+            <table class="detail-table">
+                <tr><th>Name</th><th>Description</th></tr>
+                {% for name, state in model.states.items() %}
+                <tr>
+                    <td>{{ state.name }}</td>
+                    <td>{{ state.description }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            <h2>Transitions ({{ model.transitions | length }})</h2>
+            <table class="detail-table">
+                <tr><th>Name</th><th>Source</th><th>Target</th><th>Guard</th><th>Priority</th></tr>
+                {% for name, transition in model.transitions.items() %}
+                <tr>
+                    <td>{{ name }}</td>
+                    <td>{{ transition.source_state }}</td>
+                    <td>{{ transition.target_state }}</td>
+                    <td>{{ transition.guard_condition or 'none' }}</td>
+                    <td>{{ transition.priority }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% else %}
+        <div class="error-message">Model '{{ system_id }}' not found.</div>
+        {% endif %}
+    </div>
+</body>
+</html>
