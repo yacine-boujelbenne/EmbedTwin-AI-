@@ -1,0 +1,55 @@
+{
+  "system_id": "test_001",
+  "name": "Test Model",
+  "description": "",
+  "version": "1.0.0",
+  "inputs": {
+    "x": {
+      "name": "x",
+      "data_type": "FLOAT",
+      "initial_value": 1.0,
+      "minimum_value": null,
+      "maximum_value": null,
+      "description": ""
+    }
+  },
+  "outputs": {
+    "y": {
+      "name": "y",
+      "data_type": "BOOL",
+      "initial_value": false,
+      "description": ""
+    }
+  },
+  "variables": {},
+  "states": {
+    "S0": {
+      "name": "S0",
+      "description": "",
+      "entry_actions": [],
+      "exit_actions": []
+    },
+    "S1": {
+      "name": "S1",
+      "description": "",
+      "entry_actions": [],
+      "exit_actions": []
+    }
+  },
+  "transitions": {
+    "t1": {
+      "source_state": "S0",
+      "target_state": "S1",
+      "guard_condition": "x >= 1.0",
+      "priority": "NORMAL",
+      "actions": [],
+      "triggering_event": null
+    }
+  },
+  "events": {},
+  "timers": {},
+  "initial_state": "S0",
+  "execution_configuration": {
+    "max_events": 10
+  }
+}

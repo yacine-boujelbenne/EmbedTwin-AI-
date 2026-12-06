@@ -1,0 +1,136 @@
+thermal_controller:
+  name: Thermal Controller
+  description: A virtual thermal controller with hysteresis and alarm functionality
+  version: "1.0.0"
+  system_id: "thermal_controller_001"
+
+  inputs:
+    temperature:
+      name: temperature
+      data_type: FLOAT
+      initial_value: 25.0
+      minimum_value: -50.0
+      maximum_value: 100.0
+      description: Ambient temperature in Celsius
+
+    enabled:
+      name: enabled
+      data_type: BOOL
+      initial_value: false
+      description: System enable flag
+
+    reset:
+      name: reset
+      data_type: BOOL
+      initial_value: false
+      description: System reset flag
+
+  outputs:
+    fan:
+      name: fan
+      data_type: BOOL
+      initial_value: false
+      description: Fan control output
+
+    alarm:
+      name: alarm
+      data_type: BOOL
+      initial_value: false
+      description: Alarm output
+
+  variables:
+    internal_temperature:
+      name: internal_temperature
+      data_type: FLOAT
+      initial_value: 25.0
+      description: Internal temperature tracking
+      bounds:
+        minimum: -50.0
+        maximum: 100.0
+
+    fan_state:
+      name: fan_state
+      data_type: BOOL
+      initial_value: false
+      description: Internal fan state (for hysteresis)
+
+    alarm_state:
+      name: alarm_state
+      data_type: BOOL
+      initial_value: false
+      description: Internal alarm state
+
+  states:
+    DISABLED:
+      name: DISABLED
+      description: System is disabled
+      entry_actions: []
+      exit_actions: []
+
+    IDLE:
+      name: IDLE
+      description: System is idle, monitoring temperature
+      entry_actions: ["set_output(fan, false)"]
+      exit_actions: []
+
+    COOLING:
+      name: COOLING
+      description: System is actively cooling
+      entry_actions: ["set_output(fan, true)"]
+      exit_actions: ["set_output(fan, false)"]
+
+    ALARM:
+      name: ALARM
+      description: Temperature critical, alarm activated
+      entry_actions: ["set_output(alarm, true)"]
+      exit_actions: ["set_output(alarm, false)"]
+
+  transitions:
+    DISABLED_to_IDLE:
+      source_state: DISABLED
+      target_state: IDLE
+      guard_condition: enabled == true
+      priority: NORMAL
+      actions: ["set_output(fan, false)"]
+
+    IDLE_to_COOLING:
+      source_state: IDLE
+      target_state: COOLING
+      guard_condition: internal_temperature >= 30.0
+      priority: HIGH
+      actions: []
+
+    COOLING_to_IDLE:
+      source_state: COOLING
+      target_state: IDLE
+      guard_condition: internal_temperature <= 27.0
+      priority: HIGH
+      actions: ["set_output(fan, false)"]
+
+    IDLE_to_ALARM:
+      source_state: IDLE
+      target_state: ALARM
+      guard_condition: internal_temperature >= 40.0
+      priority: CRITICAL
+      actions: ["set_output(alarm, true)"]
+
+    ALARM_to_IDLE:
+      source_state: ALARM
+      target_state: IDLE
+      guard_condition: internal_temperature < 40.0
+      priority: HIGH
+      actions: ["set_output(alarm, false)"]
+
+  timers:
+    conversion_timer:
+      name: conversion_timer
+      duration: 5.0
+      active: true
+      expiration_event: "conversion_complete"
+
+  initial_state: DISABLED
+  execution_configuration:
+    max_events: 10000
+    max_time: null
+    terminate_on_idle: false
+    reset_on_input_change: true

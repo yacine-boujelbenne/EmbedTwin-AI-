@@ -1,0 +1,136 @@
+sensor_interface:
+  name: Sensor Interface
+  description: A virtual sensor with asynchronous conversion process
+  version: "1.0.0"
+  system_id: "sensor_interface_001"
+
+  inputs:
+    analog_value:
+      name: analog_value
+      data_type: FLOAT
+      initial_value: 0.0
+      minimum_value: 0.0
+      maximum_value: 3.3
+      description: Analog input voltage in volts
+
+    start_conversion:
+      name: start_conversion
+      data_type: BOOL
+      initial_value: false
+      description: Start conversion trigger
+
+    reset:
+      name: reset
+      data_type: BOOL
+      initial_value: false
+      description: System reset flag
+
+  outputs:
+    data_ready:
+      name: data_ready
+      data_type: BOOL
+      initial_value: false
+      description: Conversion result ready flag
+
+    busy:
+      name: busy
+      data_type: BOOL
+      initial_value: false
+      description: Sensor busy status
+
+    digital_value:
+      name: digital_value
+      data_type: INT
+      initial_value: 0
+      description: Converted digital value (0-4095)
+
+  variables:
+    conversion_counter:
+      name: conversion_counter
+      data_type: INT
+      initial_value: 0
+      description: Conversion step counter
+      bounds:
+        minimum: 0
+        maximum: 4095
+
+    analog_input:
+      name: analog_input
+      data_type: FLOAT
+      initial_value: 0.0
+      description: Sampled analog voltage
+
+  states:
+    IDLE:
+      name: IDLE
+      description: Sensor is idle, ready for conversion
+      entry_actions: []
+      exit_actions: []
+
+    CONVERTING:
+      name: CONVERTING
+      description: Sensor is performing analog-to-digital conversion
+      entry_actions: ["start_conversion_timer"]
+      exit_actions: []
+
+    DATA_READY:
+      name: DATA_READY
+      description: Conversion complete, digital value available
+      entry_actions: ["set_digital_value"]
+      exit_actions: []
+
+    ERROR:
+      name: ERROR
+      description: Sensor error state
+      entry_actions: ["reset_sensor"]
+      exit_actions: []
+
+  transitions:
+    IDLE_to_CONVERTING:
+      source_state: IDLE
+      target_state: CONVERTING
+      guard_condition: start_conversion == true
+      priority: CRITICAL
+      actions: ["increment_conversion_counter"]
+
+    CONVERTING_to_DATA_READY:
+      source_state: CONVERTING
+      target_state: DATA_READY
+      guard_condition: conversion_timer_expired
+      priority: HIGH
+      actions: ["set_data_ready_true", "set_busy_false"]
+
+    CONVERTING_to_IDLE:
+      source_state: CONVERTING
+      target_state: IDLE
+      guard_condition: start_conversion == false
+      priority: NORMAL
+      actions: ["set_busy_false", "reset_conversion_counter"]
+
+    IDLE_to_ERROR:
+      source_state: IDLE
+      target_state: ERROR
+      guard_condition: analog_value_outside_range
+      priority: CRITICAL
+      actions: ["set_busy_false"]
+
+    ERROR_to_IDLE:
+      source_state: ERROR
+      target_state: IDLE
+      guard_condition: reset == true
+      priority: CRITICAL
+      actions: ["reset_sensor"]
+
+  timers:
+    conversion_timer:
+      name: conversion_timer
+      duration: 5.0
+      active: true
+      expiration_event: "conversion_complete"
+
+  initial_state: IDLE
+  execution_configuration:
+    max_events: 10000
+    max_time: null
+    terminate_on_idle: false
+    reset_on_input_change: true

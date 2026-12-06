@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "embetwin"
+version = "1.0.0"
+description = "Deterministic Behavioral Simulation Foundation for Embedded Systems"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.5.0",
+]
+devDependencies = [
+    "pytest>=7.4.0",
+    "hypothesis>=6.105.0",
+    "pytest-mock>=3.11.0",
+]
+
+[project.scripts]
+embedtwin = "embetwin.cli.main:main"

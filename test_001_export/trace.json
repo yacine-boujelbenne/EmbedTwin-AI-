@@ -1,0 +1,16 @@
+[
+  {
+    "time": 0.0,
+    "event": "TRANSITION_S0_to_S1",
+    "state": "S1",
+    "inputs": {
+      "x": 1.0
+    },
+    "outputs": {
+      "y": false
+    },
+    "variables": {},
+    "transition": "S0->S1",
+    "description": "Transition: S0 -> S1"
+  }
+]
